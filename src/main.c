@@ -11,7 +11,7 @@ int main()
         .target = {0.0f, 12.0f, 0.0f},
         .up = {0.0f, 1.0f, 0.0f},
         .fovy = 45.0f,
-        .projection = CAMERA_PERSPECTIVE
+        .projection = CAMERA_FREE
     };
 
     Vector3 cube_position = {0.0f, 0.0f, 0.0f};
@@ -19,13 +19,21 @@ int main()
     SetTargetFPS(60);
     while (!WindowShouldClose()) {
         if (IsKeyPressed(KEY_W)) {
-            cube_position.z += 10;
+            cube_position.z += 1;
         } else if (IsKeyPressed(KEY_S)) {
-            cube_position.z -= 10;
+            cube_position.z -= 1;
         } else if (IsKeyPressed(KEY_A)) {
-            cube_position.x -= 10;
+            cube_position.x -= 1;
         } else if (IsKeyPressed(KEY_D)) {
-            cube_position.x += 10;
+            cube_position.x += 1;
+        } else if (IsKeyPressed(KEY_RIGHT)) {
+            camera.position.x += 10;
+        } else if (IsKeyPressed(KEY_LEFT)) {
+            camera.position.x -= 10;
+        } else if (IsKeyPressed(KEY_UP)) {
+            camera.position.y -= 10;
+        } else if (IsKeyPressed(KEY_DOWN)) {
+            camera.position.y += 10;
         }
 
         BeginDrawing();
