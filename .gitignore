@@ -1,0 +1,9 @@
+# Third-party tools, libraries and programs
+/third_party/raylib/
+
+# Build directories
+build/
+
+# LSP
+.cache/
+compile_commands.json
