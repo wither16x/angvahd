@@ -1,10 +1,16 @@
 #include "raylib.h"
+#include "rlgl.h"
+#include <math.h>
 
 int main()
 {
-    InitWindow(800, 600, "Angvahd");
+    SetConfigFlags(FLAG_MSAA_4X_HINT);
+    InitWindow(1280, 720, "Angvahd");
 
-    Model cube_model = LoadModel("assets/cube.glb");
+    Model player_model = LoadModel("assets/Naeth.gltf");
+    Vector3 player_position = {0.0f, 0.0f, 0.0f};
+    int player_animations_count = 0;
+    ModelAnimation *player_animations = LoadModelAnimations("assets/Naeth.gltf", &player_animations_count);
 
     Camera camera = {
         .position = {-50.0f, 0.0f, -50.0f},
@@ -14,18 +20,18 @@ int main()
         .projection = CAMERA_FREE
     };
 
-    Vector3 cube_position = {0.0f, 0.0f, 0.0f};
+    float frame = 0.0f;
 
     SetTargetFPS(60);
     while (!WindowShouldClose()) {
         if (IsKeyPressed(KEY_W)) {
-            cube_position.z += 1;
+            player_position.z += 1;
         } else if (IsKeyPressed(KEY_S)) {
-            cube_position.z -= 1;
+            player_position.z -= 1;
         } else if (IsKeyPressed(KEY_A)) {
-            cube_position.x -= 1;
+            player_position.x -= 1;
         } else if (IsKeyPressed(KEY_D)) {
-            cube_position.x += 1;
+            player_position.x += 1;
         } else if (IsKeyPressed(KEY_RIGHT)) {
             camera.position.x += 10;
         } else if (IsKeyPressed(KEY_LEFT)) {
@@ -36,14 +42,23 @@ int main()
             camera.position.y += 10;
         }
 
+        if (player_animations_count > 0) {
+            frame = fmodf(frame + GetFrameTime() * 60.0f, (float)player_animations[0].keyframeCount);
+            UpdateModelAnimation(player_model, player_animations[0], frame);
+        }
+
         BeginDrawing();
             ClearBackground(SKYBLUE);
             BeginMode3D(camera);
-                DrawModel(cube_model, cube_position, 10.0f, WHITE);
+                rlDisableBackfaceCulling();
+                DrawModel(player_model, player_position, 10.0f, WHITE);
+                rlDrawRenderBatchActive();
+                rlEnableBackfaceCulling();
             EndMode3D();
         EndDrawing();
     }
 
-    UnloadModel(cube_model);
+    UnloadModelAnimations(player_animations, player_animations_count);
+    UnloadModel(player_model);
     CloseWindow();
 }
