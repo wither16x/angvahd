@@ -2,7 +2,7 @@
 
 int main()
 {
-    InitWindow(800, 600, "The Doomed Kingdom");
+    InitWindow(800, 600, "Angvahd");
 
     Model cube_model = LoadModel("assets/cube.glb");
 
