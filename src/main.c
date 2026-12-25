@@ -4,7 +4,6 @@
 
 int main()
 {
-    SetConfigFlags(FLAG_MSAA_4X_HINT);
     InitWindow(1280, 720, "Angvahd");
 
     Model player_model = LoadModel("assets/Naeth.gltf");
