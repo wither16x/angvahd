@@ -1,63 +1,89 @@
 #include "raylib.h"
 #include "rlgl.h"
-#include <math.h>
+#include "raymath.h"
+#include "rcamera.h"
+#include "player.h"
+
+static void update_animations(struct player *player, float *frame, float dt)
+{
+    update_player_animation(player, frame, dt);
+}
+
+static void update_movement(struct player *player, Vector3 forward, Vector3 right,
+    float dt)
+{
+    if (IsKeyDown(KEY_W)) {
+        move_player(player, DIRECTION_FORWARD, forward, right, dt);
+    }
+    if (IsKeyDown(KEY_S)) {
+        move_player(player, DIRECTION_BACKWARD, forward, right, dt);
+    }
+    if (IsKeyDown(KEY_D)) {
+        move_player(player, DIRECTION_RIGHT, forward, right, dt);
+    }
+    if (IsKeyDown(KEY_A)) {
+        move_player(player, DIRECTION_LEFT, forward, right, dt);
+    }
+}
+
+static void update(Camera *camera, struct player *player, float *frame)
+{
+    float dt = GetFrameTime();
+
+    Vector2 mouse = GetMouseDelta();
+    CameraYaw(camera, -mouse.x * 0.003f, true);
+    CameraPitch(camera, -mouse.y * 0.003f, true, true, false);
+
+    Vector3 camera_forward = GetCameraForward(camera);
+    camera_forward.y = 0.0f;
+    camera_forward = Vector3Normalize(camera_forward);
+    Vector3 camera_right = GetCameraRight(camera);
+
+    update_movement(player, camera_forward, camera_right, dt);
+
+    Vector3 new_target = Vector3Add(player->pos, (Vector3){0.0f, 2.5f, 0.0f});
+    Vector3 delta = Vector3Subtract(new_target, camera->target);
+    camera->target = new_target;
+    camera->position = Vector3Add(camera->position, delta);
+
+    update_animations(player, frame, dt);
+}
+
+static void draw(Camera *camera, struct player *player)
+{
+    BeginDrawing();
+        ClearBackground(SKYBLUE);
+        BeginMode3D(*camera);
+            DrawGrid(50, 2.0f);
+            draw_player(player);
+        EndMode3D();
+    EndDrawing();
+}
 
 int main()
 {
     InitWindow(1280, 720, "Angvahd");
 
-    Model player_model = LoadModel("assets/Naeth.gltf");
-    Vector3 player_position = {0.0f, 0.0f, 0.0f};
-    int player_animations_count = 0;
-    ModelAnimation *player_animations = LoadModelAnimations("assets/Naeth.gltf", &player_animations_count);
+    struct player *player = load_player("assets/Naeth.gltf");
 
     Camera camera = {
-        .position = {-50.0f, 0.0f, -50.0f},
-        .target = {0.0f, 12.0f, 0.0f},
+        .position = {0.0f, 7.0f, 15.0f},
+        .target = {0.0f, 2.5f, 0.0f},
         .up = {0.0f, 1.0f, 0.0f},
-        .fovy = 45.0f,
-        .projection = CAMERA_FREE
+        .fovy = 60.0f,
+        .projection = CAMERA_PERSPECTIVE
     };
 
     float frame = 0.0f;
 
+    DisableCursor();
     SetTargetFPS(60);
+
     while (!WindowShouldClose()) {
-        if (IsKeyPressed(KEY_W)) {
-            player_position.z += 1;
-        } else if (IsKeyPressed(KEY_S)) {
-            player_position.z -= 1;
-        } else if (IsKeyPressed(KEY_A)) {
-            player_position.x -= 1;
-        } else if (IsKeyPressed(KEY_D)) {
-            player_position.x += 1;
-        } else if (IsKeyPressed(KEY_RIGHT)) {
-            camera.position.x += 10;
-        } else if (IsKeyPressed(KEY_LEFT)) {
-            camera.position.x -= 10;
-        } else if (IsKeyPressed(KEY_UP)) {
-            camera.position.y -= 10;
-        } else if (IsKeyPressed(KEY_DOWN)) {
-            camera.position.y += 10;
-        }
-
-        if (player_animations_count > 0) {
-            frame = fmodf(frame + GetFrameTime() * 60.0f, (float)player_animations[0].keyframeCount);
-            UpdateModelAnimation(player_model, player_animations[0], frame);
-        }
-
-        BeginDrawing();
-            ClearBackground(SKYBLUE);
-            BeginMode3D(camera);
-                rlDisableBackfaceCulling();
-                DrawModel(player_model, player_position, 10.0f, WHITE);
-                rlDrawRenderBatchActive();
-                rlEnableBackfaceCulling();
-            EndMode3D();
-        EndDrawing();
+        update(&camera, player, &frame);
+        draw(&camera, player);
     }
 
-    UnloadModelAnimations(player_animations, player_animations_count);
-    UnloadModel(player_model);
+    unload_player(player);
     CloseWindow();
 }
