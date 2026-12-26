@@ -1,8 +1,8 @@
 #include "raylib.h"
-#include "rlgl.h"
 #include "raymath.h"
 #include "rcamera.h"
 #include "player.h"
+#include "sky.h"
 
 static void update_animations(struct player *player, float *frame, float dt)
 {
@@ -49,11 +49,13 @@ static void update(Camera *camera, struct player *player, float *frame)
     update_animations(player, frame, dt);
 }
 
-static void draw(Camera *camera, struct player *player)
+static void draw(Camera *camera, struct player *player, struct sky *sky)
 {
     BeginDrawing();
         ClearBackground(SKYBLUE);
+
         BeginMode3D(*camera);
+            draw_sky(sky);
             DrawGrid(50, 2.0f);
             draw_player(player);
         EndMode3D();
@@ -64,7 +66,9 @@ int main()
 {
     InitWindow(1280, 720, "Angvahd");
 
-    struct player *player = load_player("assets/Naeth.gltf");
+    struct player *player = load_player("assets/models/Naeth.gltf");
+    struct sky *sky = load_sky("assets/shaders/skybox.vs", "assets/shaders/skybox.fs",
+        "assets/textures/skybox.png", "assets/shaders/cubemap.vs", "assets/shaders/cubemap.fs");
 
     Camera camera = {
         .position = {0.0f, 7.0f, 15.0f},
@@ -81,9 +85,10 @@ int main()
 
     while (!WindowShouldClose()) {
         update(&camera, player, &frame);
-        draw(&camera, player);
+        draw(&camera, player, sky);
     }
 
+    unload_sky(sky);
     unload_player(player);
     CloseWindow();
 }

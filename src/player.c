@@ -24,6 +24,8 @@ void unload_player(struct player *player)
 {
     UnloadModelAnimations(player->animations, player->animation_count);
     UnloadModel(player->model);
+    free(player);
+    player = nullptr;
 }
 
 void update_player_animation(struct player *player, float *frame, float dt)
