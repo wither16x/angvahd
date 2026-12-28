@@ -3,6 +3,7 @@
 #include "rcamera.h"
 #include "player.h"
 #include "sky.h"
+#include "map.h"
 
 static void update_animations(struct player *player, float *frame, float dt)
 {
@@ -26,7 +27,7 @@ static void update_movement(struct player *player, Vector3 forward, Vector3 righ
     }
 }
 
-static void update(Camera *camera, struct player *player, float *frame)
+static void update(Camera *camera, struct player *player, float *frame, struct map *map)
 {
     float dt = GetFrameTime();
 
@@ -41,6 +42,23 @@ static void update(Camera *camera, struct player *player, float *frame)
 
     update_movement(player, camera_forward, camera_right, dt);
 
+    /*
+        TEMPORARY
+        Just for testing
+
+        Stick the player to the map
+    */
+    int px = (int)((player->pos.x + 512.0f) / 1024.0f * (map->image.width - 1));
+    int pz = (int)((player->pos.z + 512.0f) / 1024.0f * (map->image.height - 1));
+
+    if (px >= 0 && px < map->image.width && pz >= 0 && pz < map->image.height) {
+        Color c = GetImageColor(map->image, px, pz);
+        player->pos.y = -10.0f + (c.r + c.g + c.b) / 3.0f / 255.0f * 64.0f;
+    }
+    /*
+        ---
+    */
+
     Vector3 new_target = Vector3Add(player->pos, (Vector3){0.0f, 2.5f, 0.0f});
     Vector3 delta = Vector3Subtract(new_target, camera->target);
     camera->target = new_target;
@@ -49,7 +67,7 @@ static void update(Camera *camera, struct player *player, float *frame)
     update_animations(player, frame, dt);
 }
 
-static void draw(Camera *camera, struct player *player, struct sky *sky)
+static void draw(Camera *camera, struct player *player, struct sky *sky, struct map *map)
 {
     BeginDrawing();
         ClearBackground(SKYBLUE);
@@ -57,6 +75,7 @@ static void draw(Camera *camera, struct player *player, struct sky *sky)
         BeginMode3D(*camera);
             draw_sky(sky);
             DrawGrid(50, 2.0f);
+            draw_map(map);
             draw_player(player);
         EndMode3D();
     EndDrawing();
@@ -69,6 +88,7 @@ int main()
     struct player *player = load_player("assets/models/Naeth.gltf");
     struct sky *sky = load_sky("assets/shaders/skybox.vs", "assets/shaders/skybox.fs",
         "assets/textures/skybox.png", "assets/shaders/cubemap.vs", "assets/shaders/cubemap.fs");
+    struct map *map = load_map("assets/textures/heightmap.png", "assets/textures/colormap.png");
 
     Camera camera = {
         .position = {0.0f, 7.0f, 15.0f},
@@ -84,10 +104,11 @@ int main()
     SetTargetFPS(60);
 
     while (!WindowShouldClose()) {
-        update(&camera, player, &frame);
-        draw(&camera, player, sky);
+        update(&camera, player, &frame, map);
+        draw(&camera, player, sky, map);
     }
 
+    unload_map(map);
     unload_sky(sky);
     unload_player(player);
     CloseWindow();
