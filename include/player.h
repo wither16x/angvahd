@@ -3,6 +3,11 @@
 #include "raylib.h"
 #include "space.h"
 
+enum player_animation {
+    PLAYER_ANIM_WALK,
+    PLAYER_ANIM_JUMP
+};
+
 struct player {
     Model model;
     Vector3 pos;
@@ -14,6 +19,7 @@ struct player {
     bool is_on_ground;
 
     int animation_count;
+    enum player_animation curr_animation;
     ModelAnimation *animations;
 };
 

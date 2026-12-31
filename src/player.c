@@ -18,6 +18,7 @@ struct player *load_player(const char *model_path)
     player->is_on_ground = false;
 
     player->animation_count = 0;
+    player->curr_animation = PLAYER_ANIM_WALK;
     player->animations = LoadModelAnimations(model_path, &player->animation_count);
 
     return player;
@@ -35,7 +36,14 @@ void update_player_animation(struct player *player, float *frame, float dt)
 {
     if (player->animation_count > 0) {
         *frame = fmodf(*frame + dt * 60.0f, (float)player->animations[0].keyframeCount);
-        UpdateModelAnimation(player->model, player->animations[0], *frame);
+        UpdateModelAnimation(player->model,
+            player->animations[(int)player->curr_animation],
+            *frame
+        );
+    }
+
+    if (player->is_on_ground) {
+        player->curr_animation = PLAYER_ANIM_WALK;
     }
 }
 
@@ -62,6 +70,7 @@ void move_player(struct player *player, enum direction direction, Vector3 forwar
     */
     case DIRECTION_TOP:
         if (player->is_on_ground) {
+            player->curr_animation = PLAYER_ANIM_JUMP;
             player->velocity_y = 12.0f;
         }
         break;
