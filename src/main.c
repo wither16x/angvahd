@@ -4,6 +4,7 @@
 #include "player.h"
 #include "sky.h"
 #include "map.h"
+#include "phys.h"
 
 static void update_animations(struct player *player, float *frame, float dt)
 {
@@ -25,6 +26,9 @@ static void update_movement(struct player *player, Vector3 forward, Vector3 righ
     if (IsKeyDown(KEY_A)) {
         move_player(player, DIRECTION_LEFT, forward, right, dt);
     }
+    if (IsKeyDown(KEY_SPACE)) {
+        move_player(player, DIRECTION_TOP, forward, right, dt);
+    }
 }
 
 static void update(Camera *camera, struct player *player, float *frame, struct map *map)
@@ -41,23 +45,7 @@ static void update(Camera *camera, struct player *player, float *frame, struct m
     Vector3 camera_right = GetCameraRight(camera);
 
     update_movement(player, camera_forward, camera_right, dt);
-
-    /*
-        TEMPORARY
-        Just for testing
-
-        Stick the player to the map
-    */
-    int px = (int)((player->pos.x + 512.0f) / 1024.0f * (map->image.width - 1));
-    int pz = (int)((player->pos.z + 512.0f) / 1024.0f * (map->image.height - 1));
-
-    if (px >= 0 && px < map->image.width && pz >= 0 && pz < map->image.height) {
-        Color c = GetImageColor(map->image, px, pz);
-        player->pos.y = -10.0f + (c.r + c.g + c.b) / 3.0f / 255.0f * 64.0f;
-    }
-    /*
-        ---
-    */
+    apply_gravity(player, map, dt);
 
     Vector3 new_target = Vector3Add(player->pos, (Vector3){0.0f, 2.5f, 0.0f});
     Vector3 delta = Vector3Subtract(new_target, camera->target);
@@ -74,7 +62,7 @@ static void draw(Camera *camera, struct player *player, struct sky *sky, struct 
 
         BeginMode3D(*camera);
             draw_sky(sky);
-            DrawGrid(50, 2.0f);
+            // DrawGrid(50, 2.0f);
             draw_map(map);
             draw_player(player);
         EndMode3D();
@@ -99,6 +87,11 @@ int main()
     };
 
     float frame = 0.0f;
+
+    /*
+        Make the player go on the terrain.
+    */
+    player->pos.y = get_ground(map, player->pos);
 
     DisableCursor();
     SetTargetFPS(60);

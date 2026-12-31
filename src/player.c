@@ -14,6 +14,9 @@ struct player *load_player(const char *model_path)
     player->box = GetModelBoundingBox(player->model);
     player->scale = 4.0f / (player->box.max.y - player->box.min.y);
 
+    player->velocity_y = 0.0f;
+    player->is_on_ground = false;
+
     player->animation_count = 0;
     player->animations = LoadModelAnimations(model_path, &player->animation_count);
 
@@ -53,6 +56,16 @@ void move_player(struct player *player, enum direction direction, Vector3 forwar
         break;
     case DIRECTION_LEFT:
         movement = Vector3Subtract(movement, right);
+        break;
+    /*
+        jump
+    */
+    case DIRECTION_TOP:
+        if (player->is_on_ground) {
+            player->velocity_y = 12.0f;
+        }
+        break;
+    case DIRECTION_BOTTOM:
         break;
     }
 

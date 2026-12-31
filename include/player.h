@@ -10,12 +10,14 @@ struct player {
     BoundingBox box;
     float scale;
 
+    float velocity_y;
+    bool is_on_ground;
+
     int animation_count;
     ModelAnimation *animations;
 };
 
-[[nodiscard]]
-struct player *load_player(const char *model_path);
+[[nodiscard]] struct player *load_player(const char *model_path);
 void unload_player(struct player *player);
 
 void update_player_animation(struct player *player, float *frame, float dt);

@@ -58,12 +58,14 @@ static void draw_to_framebuffer(Shader *shader, int size, Texture2D *panorama,
 
 static void unload_framebuffer(unsigned int fbo)
 {
-    rlDisableShader(); // Unbind shader
-    rlDisableTexture(); // Unbind texture
-    rlDisableFramebuffer(); // Unbind framebuffer
-    rlUnloadFramebuffer(fbo); // Unload framebuffer (and automatically attached depth texture/renderbuffer)
+    rlDisableShader();
+    rlDisableTexture();
+    rlDisableFramebuffer();
+    rlUnloadFramebuffer(fbo);
 
-    // Reset viewport dimensions to default
+    /*
+        Reset viewport dimensions to default
+    */
     rlViewport(0, 0, rlGetFramebufferWidth(), rlGetFramebufferHeight());
     rlEnableBackfaceCulling();
 }
@@ -72,7 +74,7 @@ static TextureCubemap gen_texture_cubemap(Shader *shader, Texture2D *panorama, i
 {
     TextureCubemap cubemap = {0};
 
-    rlDisableBackfaceCulling();     // Disable backface culling to render inside the cube
+    rlDisableBackfaceCulling();
 
     unsigned int fbo = setup_framebuffer(&cubemap, size, format);
     draw_to_framebuffer(shader, size, panorama, fbo, &cubemap);
