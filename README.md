@@ -13,6 +13,8 @@ In this game, you play as Naeth, the fallen king of Erda. Starting from scratch,
 
 The game aims to be a **3d open-world singleplayer RPG** with a deep lore (I already wrote it down on a notebook).
 
+It will also remain free, open-source and free from AI slop.
+
 ## Techincal info
 
 The game is written in **C23** and uses **Raylib 6** as its main library.

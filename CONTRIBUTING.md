@@ -4,6 +4,10 @@
 
 * Speak, write and understand english
 
+> [!IMPORTANT]
+> Contributions of any kind that use **generative AI** are **forbidden**, no matter how
+> good your changes are!
+
 ## Summary
 
 Contributors are welcome! Here are some things you can do to help me:
