@@ -27,6 +27,7 @@ The contributing guide can be found [here](/CONTRIBUTING.md).
 
 > [!IMPORTANT]
 > If your goal is only to play the game, you may want to download a [release](https://github.com/wither16x/angvahd/releases) instead.
+> You can also get the game on itch.io using [this link](https://wither16x.itch.io/angvahd).
 
 ### Prerequisites
 
