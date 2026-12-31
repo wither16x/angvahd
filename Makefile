@@ -83,7 +83,7 @@ LDLIBS = -L $(third_party_dir)/raylib/src \
 # ----------------------------------------------------------------------------
 source_files := $(shell find $(source_dir) -name '*.c')
 object_files := $(patsubst $(source_dir)/%.c,$(objects_dir)/%.o,$(source_files))
-binary := $(binaries_dir)/DoomedKingdom
+binary := $(binaries_dir)/Angvahd
 # ----------------------------------------------------------------------------
 
 # Build
