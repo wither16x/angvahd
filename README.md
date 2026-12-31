@@ -58,10 +58,16 @@ Build the source code.
 make
 ```
 
+The default build type is `debug`. If you prefer a release build, do
+
+```sh
+make BUILD_TYPE=release
+```
+
 ## Running
 
 To run the game, you need to [build](#building) it first. Once it's done, run
 
 ```sh
-make run
+make run # change BUILD_TYPE if needed
 ```
