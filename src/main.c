@@ -72,6 +72,9 @@ static void draw(Camera *camera, struct player *player, struct sky *sky, struct 
 
 int main()
 {
+#ifndef BUILD_TYPE_DEBUG
+    SetTraceLogLevel(LOG_ERROR);
+#endif
     InitWindow(SCREEN_WIDTH, SCREEN_HEIGHT, "Angvahd");
 
     struct player *player = load_player("assets/models/Naeth.gltf");

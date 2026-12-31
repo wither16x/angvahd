@@ -21,6 +21,8 @@ void unload_map(struct map *map)
     UnloadTexture(map->colormap_texture);
     UnloadTexture(map->heightmap_texture);
     UnloadModel(map->model);
+    free(map);
+    map = nullptr;
 }
 
 void draw_map(struct map *map)

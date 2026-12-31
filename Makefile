@@ -3,11 +3,20 @@ SHELL = /bin/sh
 # Override built-in rules
 .SUFFIXES:
 
+# Build type can be either "debug" or "release".
+# In debug mode:
+# * debug and info logs are enabled
+# * debug symbols are generated
+# * address sanitizers are enabled
+# * developer features such as the level editor are enabled
+BUILD_TYPE ?= debug
+$(info Build type: $(BUILD_TYPE))
+
 # Directories
 # ----------------------------------------------------------------------------
 source_dir := src
 include_dir := include
-build_dir := build
+build_dir := build/$(BUILD_TYPE)
 objects_dir := $(build_dir)/obj
 binaries_dir := $(build_dir)/bin
 third_party_dir := third_party
@@ -21,10 +30,13 @@ LD = clang
 
 # Flags
 # ----------------------------------------------------------------------------
-CPPFLAGS = -U_FORTIFY_SOURCE \
-	-D_FORTIFY_SOURCE=3 \
-	-I $(include_dir) \
+CPPFLAGS = -I $(include_dir) \
 	-I $(third_party_dir)/raylib/src
+ifeq ($(BUILD_TYPE),debug)
+CPPFLAGS += -U_FORTIFY_SOURCE \
+	-D_FORTIFY_SOURCE=3 \
+	-DBUILD_TYPE_DEBUG
+endif
 
 cwarnings = -Wall \
 	-Wextra \
@@ -55,16 +67,19 @@ cwarnings = -Wall \
 cstd = -std=gnu23
 CFLAGS = $(cstd) \
 	$(cwarnings) \
-	-fstack-protector-strong \
+	-O2 \
+	-fPIE \
+	-flto=thin
+ifeq ($(BUILD_TYPE),debug)
+CFLAGS += -fstack-protector-strong \
 	-fstack-clash-protection \
 	-fcf-protection=full \
 	-ftrivial-auto-var-init=zero \
 	-fstrict-flex-arrays=3 \
 	-fno-strict-aliasing \
-	-fPIE \
-	-flto=thin \
-	-O2 \
-	-g
+	-g \
+	-fsanitize=address,leak
+endif
 
 LDFLAGS = -pie \
 	-Wl,-z,relro \
@@ -72,7 +87,12 @@ LDFLAGS = -pie \
 	-Wl,-z,noexecstack \
 	-fuse-ld=lld \
 	-flto=thin
-LDLIBS = -L $(third_party_dir)/raylib/src \
+LDLIBS =
+# ASAN must come first in libraries list
+ifeq ($(BUILD_TYPE),debug)
+LDLIBS += -lasan
+endif
+LDLIBS += -L $(third_party_dir)/raylib/src \
 	-lraylib \
 	-lm \
 	-lGL \
