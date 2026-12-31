@@ -1,0 +1,16 @@
+#!/bin/bash
+
+set -euo pipefail
+
+version=$(cat VERSION)
+package_dir="package_v$version"
+zipfile="Angvahd_v$version.zip"
+
+mkdir -p "$package_dir"
+cp -v "README.md" "$package_dir/"
+cp -v "LICENSE" "$package_dir/"
+cp -v "LICENSE_ASSETS" "$package_dir/"
+cp -v "build/bin/Angvahd" "$package_dir/"
+cp -v -r "assets" "$package_dir/"
+
+zip -r "$zipfile" "$package_dir"
