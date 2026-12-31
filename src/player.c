@@ -1,6 +1,7 @@
 #include "player.h"
 #include "raymath.h"
 #include "rlgl.h"
+#include "disp.h"
 #include <stdlib.h>
 #include <math.h>
 
@@ -35,7 +36,7 @@ void unload_player(struct player *player)
 void update_player_animation(struct player *player, float *frame, float dt)
 {
     if (player->animation_count > 0) {
-        *frame = fmodf(*frame + dt * 60.0f, (float)player->animations[0].keyframeCount);
+        *frame = fmodf(*frame + dt * FPS, (float)player->animations[0].keyframeCount);
         UpdateModelAnimation(player->model,
             player->animations[(int)player->curr_animation],
             *frame

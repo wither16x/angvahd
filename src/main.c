@@ -5,6 +5,7 @@
 #include "sky.h"
 #include "map.h"
 #include "phys.h"
+#include "disp.h"
 
 static void update_animations(struct player *player, float *frame, float dt)
 {
@@ -71,7 +72,7 @@ static void draw(Camera *camera, struct player *player, struct sky *sky, struct 
 
 int main()
 {
-    InitWindow(1280, 720, "Angvahd");
+    InitWindow(SCREEN_WIDTH, SCREEN_HEIGHT, "Angvahd");
 
     struct player *player = load_player("assets/models/Naeth.gltf");
     struct sky *sky = load_sky("assets/shaders/skybox.vs", "assets/shaders/skybox.fs",
@@ -89,12 +90,12 @@ int main()
     float frame = 0.0f;
 
     /*
-        Make the player go on the terrain.
+        Put the player on the ground.
     */
     player->pos.y = get_ground(map, player->pos);
 
     DisableCursor();
-    SetTargetFPS(60);
+    SetTargetFPS(FPS);
 
     while (!WindowShouldClose()) {
         update(&camera, player, &frame, map);

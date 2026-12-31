@@ -25,7 +25,7 @@ void unload_map(struct map *map)
 
 void draw_map(struct map *map)
 {
-    DrawModel(map->model, (Vector3){-512, -10, -512}, 1.0f, WHITE);
+    DrawModel(map->model, (Vector3){-512.0f, 0.0f, -512.0f}, 1.0f, WHITE);
 }
 
 float get_ground(struct map *map, Vector3 pos)
@@ -34,7 +34,7 @@ float get_ground(struct map *map, Vector3 pos)
     int pz = (int)((pos.z + MAP_DEPTH / 2) / MAP_DEPTH * ((float)map->image.height - 1.0f));
     Color c = GetImageColor(map->image, px, pz);
 
-    return -10.0f + (c.r + c.g + c.b) / 3.0f / 255.0f * MAP_HEIGHT;
+    return (c.r + c.g + c.b) / 3.0f / 255.0f * MAP_HEIGHT;
 }
 
 bool is_on_ground(struct map *map, Vector3 pos)
