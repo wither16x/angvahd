@@ -36,6 +36,10 @@ static void update(Camera *camera, struct player *player, float *frame, struct m
 {
     float dt = GetFrameTime();
 
+    if (IsKeyPressed(KEY_F11)) {
+        ToggleFullscreen();
+    }
+
     Vector2 mouse = GetMouseDelta();
     CameraYaw(camera, -mouse.x * 0.003f, true);
     CameraPitch(camera, -mouse.y * 0.003f, true, true, false);
