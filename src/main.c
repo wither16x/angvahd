@@ -83,12 +83,10 @@ static void draw(struct camera *camera, struct player *player, struct sky *sky,
             draw_player(player);
         EndMode3D();
 
-    #ifdef BUILD_TYPE_DEBUG
-        if (editor_mode_enabled()) {
+        if (DEBUG_MODE && editor_mode_enabled()) {
             draw_editor_ui();
             draw_crosshair(crosshair);
         }
-    #endif
     EndDrawing();
 }
 
