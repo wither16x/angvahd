@@ -8,6 +8,7 @@
 #include "editor.h"
 #include "camera.h"
 #include "crosshair.h"
+#include "debug.h"
 
 static void update_animations(struct player *player, float *frame, float dt)
 {
@@ -30,7 +31,7 @@ static void update_movement(struct player *player, struct camera *camera, Vector
             continue;
         }
 
-        if (editor_mode_enabled()) {
+        if (DEBUG_MODE && editor_mode_enabled()) {
             move_camera(camera, directions[i], dt);
         } else {
             move_player(player, directions[i], forward, right, dt);
@@ -46,7 +47,8 @@ static void update(struct camera *camera, struct player *player, float *frame,
     if (IsKeyPressed(KEY_F11)) {
         ToggleFullscreen();
     }
-    if (IsKeyDown(KEY_LEFT_CONTROL) && IsKeyPressed(KEY_E)) {
+
+    if (DEBUG_MODE && IsKeyDown(KEY_LEFT_CONTROL) && IsKeyPressed(KEY_E)) {
         toggle_editor_mode();
         set_camera_mode(camera, editor_mode_enabled() ? CAMERA_MODE_FREE : CAMERA_MODE_THIRD_PERSON);
     }
@@ -81,18 +83,21 @@ static void draw(struct camera *camera, struct player *player, struct sky *sky,
             draw_player(player);
         EndMode3D();
 
+    #ifdef BUILD_TYPE_DEBUG
         if (editor_mode_enabled()) {
             draw_editor_ui();
             draw_crosshair(crosshair);
         }
+    #endif
     EndDrawing();
 }
 
 int main()
 {
-#ifndef BUILD_TYPE_DEBUG
-    SetTraceLogLevel(LOG_ERROR);
-#endif
+    if (!DEBUG_MODE) {
+        SetTraceLogLevel(LOG_ERROR);
+    }
+
     InitWindow(SCREEN_WIDTH, SCREEN_HEIGHT, "Angvahd");
 
     struct player *player = load_player("assets/models/Naeth.gltf");
