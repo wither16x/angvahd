@@ -1,76 +1,90 @@
 #include "raylib.h"
-#include "raymath.h"
 #include "rcamera.h"
 #include "player.h"
 #include "sky.h"
 #include "map.h"
 #include "phys.h"
 #include "disp.h"
+#include "editor.h"
+#include "camera.h"
+#include "crosshair.h"
 
 static void update_animations(struct player *player, float *frame, float dt)
 {
     update_player_animation(player, frame, dt);
 }
 
-static void update_movement(struct player *player, Vector3 forward, Vector3 right,
-    float dt)
+static void update_movement(struct player *player, struct camera *camera, Vector3 forward,
+    Vector3 right, float dt)
 {
-    if (IsKeyDown(KEY_W)) {
-        move_player(player, DIRECTION_FORWARD, forward, right, dt);
-    }
-    if (IsKeyDown(KEY_S)) {
-        move_player(player, DIRECTION_BACKWARD, forward, right, dt);
-    }
-    if (IsKeyDown(KEY_D)) {
-        move_player(player, DIRECTION_RIGHT, forward, right, dt);
-    }
-    if (IsKeyDown(KEY_A)) {
-        move_player(player, DIRECTION_LEFT, forward, right, dt);
-    }
-    if (IsKeyDown(KEY_SPACE)) {
-        move_player(player, DIRECTION_TOP, forward, right, dt);
+    /*
+        This method allows multiple keys to be pressed at once.
+    */
+
+    int keys[] = {KEY_W, KEY_S, KEY_D, KEY_A, KEY_SPACE, KEY_LEFT_SHIFT};
+    enum direction directions[] = {DIRECTION_FORWARD, DIRECTION_BACKWARD,
+        DIRECTION_RIGHT, DIRECTION_LEFT, DIRECTION_TOP, DIRECTION_BOTTOM};
+
+    for (int i = 0; i < 6; i++) {
+        if (!IsKeyDown(keys[i])) {
+            continue;
+        }
+
+        if (editor_mode_enabled()) {
+            move_camera(camera, directions[i], dt);
+        } else {
+            move_player(player, directions[i], forward, right, dt);
+        }
     }
 }
 
-static void update(Camera *camera, struct player *player, float *frame, struct map *map)
+static void update(struct camera *camera, struct player *player, float *frame,
+    struct map *map, struct crosshair *crosshair)
 {
     float dt = GetFrameTime();
 
     if (IsKeyPressed(KEY_F11)) {
         ToggleFullscreen();
     }
+    if (IsKeyDown(KEY_LEFT_CONTROL) && IsKeyPressed(KEY_E)) {
+        toggle_editor_mode();
+        set_camera_mode(camera, editor_mode_enabled() ? CAMERA_MODE_FREE : CAMERA_MODE_THIRD_PERSON);
+    }
 
-    Vector2 mouse = GetMouseDelta();
-    CameraYaw(camera, -mouse.x * 0.003f, true);
-    CameraPitch(camera, -mouse.y * 0.003f, true, true, false);
+    Vector3 camera_forward;
+    Vector3 camera_right;
+    orbit_camera(camera);
+    get_move_basis(camera, &camera_forward, &camera_right);
 
-    Vector3 camera_forward = GetCameraForward(camera);
-    camera_forward.y = 0.0f;
-    camera_forward = Vector3Normalize(camera_forward);
-    Vector3 camera_right = GetCameraRight(camera);
-
-    update_movement(player, camera_forward, camera_right, dt);
+    update_movement(player, camera, camera_forward, camera_right, dt);
     apply_gravity(player, map, dt);
 
-    Vector3 new_target = Vector3Add(player->pos, (Vector3){0.0f, 2.5f, 0.0f});
-    Vector3 delta = Vector3Subtract(new_target, camera->target);
-    camera->target = new_target;
-    camera->position = Vector3Add(camera->position, delta);
+    crosshair->position = (Vector2){
+        (float)(GetScreenWidth() / 2.0),
+        (float)(GetScreenHeight() / 2.0)
+    };
+
+    camera_follow(camera, player->pos);
 
     update_animations(player, frame, dt);
 }
 
-static void draw(Camera *camera, struct player *player, struct sky *sky, struct map *map)
+static void draw(struct camera *camera, struct player *player, struct sky *sky,
+    struct map *map, struct crosshair *crosshair)
 {
     BeginDrawing();
-        ClearBackground(SKYBLUE);
+        ClearBackground(BLACK);
 
-        BeginMode3D(*camera);
+        BeginMode3D(camera->info);
             draw_sky(sky);
-            // DrawGrid(50, 2.0f);
             draw_map(map);
             draw_player(player);
         EndMode3D();
+
+        if (editor_mode_enabled()) {
+            draw_editor_ui();
+            draw_crosshair(crosshair);
+        }
     EndDrawing();
 }
 
@@ -85,14 +99,20 @@ int main()
     struct sky *sky = load_sky("assets/shaders/skybox.vs", "assets/shaders/skybox.fs",
         "assets/textures/skybox.png", "assets/shaders/cubemap.vs", "assets/shaders/cubemap.fs");
     struct map *map = load_map("assets/textures/heightmap.png", "assets/textures/colormap.png");
-
-    Camera camera = {
-        .position = {0.0f, 7.0f, 15.0f},
-        .target = {0.0f, 2.5f, 0.0f},
-        .up = {0.0f, 1.0f, 0.0f},
-        .fovy = 60.0f,
-        .projection = CAMERA_PERSPECTIVE
-    };
+    struct camera *camera = create_camera(
+        (Vector3){0.0f, 7.0f, 15.0f},
+        (Vector3){0.0f, 2.5f, 0.0f},
+        (Vector3){0.0f, 1.0f, 0.0f},
+        60.0f,
+        CAMERA_PERSPECTIVE,
+        CAMERA_MODE_THIRD_PERSON
+    );
+    struct crosshair *crosshair = load_crosshair("assets/textures/crosshair.png",
+        (Vector2){
+            (float)(GetScreenWidth() / 2.0),
+            (float)(GetScreenHeight() / 2.0)
+        }
+    );
 
     float frame = 0.0f;
 
@@ -105,10 +125,12 @@ int main()
     SetTargetFPS(FPS);
 
     while (!WindowShouldClose()) {
-        update(&camera, player, &frame, map);
-        draw(&camera, player, sky, map);
+        update(camera, player, &frame, map, crosshair);
+        draw(camera, player, sky, map, crosshair);
     }
 
+    unload_crosshair(crosshair);
+    free_camera(camera);
     unload_map(map);
     unload_sky(sky);
     unload_player(player);
