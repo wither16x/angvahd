@@ -22,3 +22,8 @@ void draw_crosshair(struct crosshair *crosshair)
 {
     DrawTextureV(crosshair->texture, crosshair->position, WHITE);
 }
+
+Ray throw_ray_from_crosshair(struct crosshair *crosshair, struct camera *camera)
+{
+    return GetScreenToWorldRay(crosshair->position, camera->info);
+}

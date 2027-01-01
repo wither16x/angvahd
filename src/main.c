@@ -61,6 +61,10 @@ static void update(struct camera *camera, struct player *player, float *frame,
     update_movement(player, camera, camera_forward, camera_right, dt);
     apply_gravity(player, map, dt);
 
+    if (DEBUG_MODE) {
+        editor_handle_input(crosshair, camera, map);
+    }
+
     crosshair->position = (Vector2){
         (float)(GetScreenWidth() / 2.0),
         (float)(GetScreenHeight() / 2.0)
@@ -81,6 +85,10 @@ static void draw(struct camera *camera, struct player *player, struct sky *sky,
             draw_sky(sky);
             draw_map(map);
             draw_player(player);
+
+            if (DEBUG_MODE && editor_mode_enabled()) {
+                editor_draw_elements();
+            }
         EndMode3D();
 
         if (DEBUG_MODE && editor_mode_enabled()) {
@@ -117,6 +125,10 @@ int main()
         }
     );
 
+    if (DEBUG_MODE) {
+        init_editor();
+    }
+
     float frame = 0.0f;
 
     /*
@@ -132,6 +144,9 @@ int main()
         draw(camera, player, sky, map, crosshair);
     }
 
+    if (DEBUG_MODE) {
+        close_editor();
+    }
     unload_crosshair(crosshair);
     free_camera(camera);
     unload_map(map);
