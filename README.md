@@ -1,5 +1,7 @@
 # Angvahd
 
+![banner](/assets/banner.png)
+
 *Peace reigned in the Kingdom of Erda for centuries. But one day, the most feared creature of all times got revived. It has gotten many names across the time, but most people call him Almoth, the Demon King. He invaded Erda with his dark army, and defeated Naeth, the last Human king of Erda. Almoth stole his crown and his throne and proclaimed himself king of Erda. Naeth fled, escorted by a few soldiers...*
 
 > [!WARNING]
