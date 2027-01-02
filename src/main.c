@@ -9,6 +9,7 @@
 #include "camera.h"
 #include "crosshair.h"
 #include "debug.h"
+#include "path.h"
 
 static void update_animations(struct player *player, float *frame, float dt)
 {
@@ -106,10 +107,10 @@ int main()
 
     InitWindow(SCREEN_WIDTH, SCREEN_HEIGHT, "Angvahd");
 
-    struct player *player = load_player("assets/models/Naeth.gltf");
-    struct sky *sky = load_sky("assets/shaders/skybox.vs", "assets/shaders/skybox.fs",
-        "assets/textures/skybox.png", "assets/shaders/cubemap.vs", "assets/shaders/cubemap.fs");
-    struct map *map = load_map("assets/textures/heightmap.png", "assets/textures/colormap.png");
+    struct player *player = load_player(GET_MODEL(Naeth));
+    struct sky *sky = load_sky(GET_VERRTEX_SHADER(skybox), GET_FRAGMENT_SHADER(skybox),
+        GET_TEXTURE(skybox), GET_VERRTEX_SHADER(cubemap), GET_FRAGMENT_SHADER(cubemap));
+    struct map *map = load_map(GET_TEXTURE(heightmap), GET_TEXTURE(colormap));
     struct camera *camera = create_camera(
         (Vector3){0.0f, 7.0f, 15.0f},
         (Vector3){0.0f, 2.5f, 0.0f},
@@ -118,7 +119,7 @@ int main()
         CAMERA_PERSPECTIVE,
         CAMERA_MODE_THIRD_PERSON
     );
-    struct crosshair *crosshair = load_crosshair("assets/textures/crosshair.png",
+    struct crosshair *crosshair = load_crosshair(GET_TEXTURE(crosshair),
         (Vector2){
             (float)(GetScreenWidth() / 2.0),
             (float)(GetScreenHeight() / 2.0)

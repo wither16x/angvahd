@@ -2,6 +2,7 @@
 #include "raylib.h"
 #include "raymath.h"
 #include "rlgl.h"
+#include "path.h"
 #include <stddef.h>
 #include <string.h>
 #include <stdlib.h>
@@ -67,7 +68,7 @@ static void append_element(const char *name, enum editor_element_type type, Vect
         */
         element.mesh = GenMeshPlane(2.0f, 2.0f, 50.0f, 50.0f);
         element.model = LoadModelFromMesh(element.mesh);
-        element.texture = LoadTexture("assets/textures/grass.png");
+        element.texture = LoadTexture(GET_TEXTURE(grass));
         element.model.materials[0].maps[MATERIAL_MAP_DIFFUSE].texture = element.texture;
         break;
     }
