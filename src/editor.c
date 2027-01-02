@@ -81,6 +81,30 @@ static void append_element(const char *name, enum editor_element_type type, Vect
     ++element_idx;
 }
 
+/*
+    In order to place tiles confortably, we need them to automatically align
+    themselves on an invisible grid.
+*/
+
+static Vector3 snap_to_grid(Vector3 pos)
+{
+    pos.x = (floorf(pos.x / 2.0f) + 0.5f) * 2.0f;
+    pos.z = (floorf(pos.z / 2.0f) + 0.5f) * 2.0f;
+    return pos;
+}
+
+static bool grid_has_tile(Vector3 pos)
+{
+    for (int i = 0; i < element_idx; i++) {
+        if (elements_list[i].type == EDITOR_TEXTURE
+            && fabsf(elements_list[i].position.x - pos.x) < 0.1f
+            && fabsf(elements_list[i].position.z - pos.z) < 0.1f) {
+            return true;
+        }
+    }
+    return false;
+}
+
 void init_editor()
 {
     max_elements = 1;
@@ -165,7 +189,10 @@ void editor_handle_input(struct crosshair *crosshair, struct camera *camera, str
                 append_element("grid", EDITOR_GRID, collision.point);
                 break;
             case EDITOR_TEXTURE:
-                append_element("texture", EDITOR_TEXTURE, collision.point);
+                Vector3 aligned_pos = snap_to_grid(collision.point);
+                if (!grid_has_tile(aligned_pos)) {
+                    append_element("texture", EDITOR_TEXTURE, aligned_pos);
+                }
                 break;
             }
         }
