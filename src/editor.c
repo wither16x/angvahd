@@ -1,6 +1,7 @@
 #include "editor.h"
 #include "raylib.h"
 #include "raymath.h"
+#include "rlgl.h"
 #include <stddef.h>
 #include <string.h>
 #include <stdlib.h>
@@ -9,12 +10,13 @@ static bool editor_enabled = false;
 static enum editor_element_type current_element = EDITOR_NONE;
 
 static struct editor_element *elements_list = nullptr;
-static int curr_element = 0;
+static int element_idx = 0;
 static int max_elements = 0;
 
 static const char *elements_str[] = {
     "None",
-    "Grid"
+    "Grid",
+    "Texture"
 };
 
 static void draw_grid(int cols, int rows, float cell_size, Vector3 pos)
@@ -34,6 +36,18 @@ static void draw_grid(int cols, int rows, float cell_size, Vector3 pos)
     }
 }
 
+static void draw_texture(struct editor_element *element)
+{
+    /*
+        We need to adjust the height of the texture a little bit when drawing
+        because otherwise it would be drawn at the same height than the map, which
+        would lead in blinking textures.
+    */
+    Vector3 aligned_pos = element->position;
+    aligned_pos.y += 0.02f;
+    DrawModel(element->model, aligned_pos, 1.0f, WHITE);
+}
+
 static void append_element(const char *name, enum editor_element_type type, Vector3 pos)
 {
     struct editor_element element;
@@ -41,23 +55,48 @@ static void append_element(const char *name, enum editor_element_type type, Vect
     element.type = type;
     element.position = pos;
 
-    if (curr_element >= max_elements) {
+    switch (element.type) {
+    case EDITOR_NONE:
+        break;
+    case EDITOR_GRID:
+        break;
+    case EDITOR_TEXTURE:
+        /*
+            To be drawn correctly in a 3D environment, textures need to be applied
+            to a plane mesh.
+        */
+        element.mesh = GenMeshPlane(2.0f, 2.0f, 50.0f, 50.0f);
+        element.model = LoadModelFromMesh(element.mesh);
+        element.texture = LoadTexture("assets/textures/grass.png");
+        element.model.materials[0].maps[MATERIAL_MAP_DIFFUSE].texture = element.texture;
+        break;
+    }
+
+    if (element_idx >= max_elements) {
         max_elements *= 2;
         elements_list = realloc(elements_list, (size_t)max_elements * sizeof(*elements_list));
     }
 
-    elements_list[curr_element] = element;
-    ++curr_element;
+    elements_list[element_idx] = element;
+    ++element_idx;
 }
 
 void init_editor()
 {
     max_elements = 1;
     elements_list = malloc((size_t)max_elements * sizeof(*elements_list));
+    elements_list->type = EDITOR_NONE;
+    strcpy(elements_list->name, "None");
+    elements_list->position = (Vector3){0};
 }
 
 void close_editor()
 {
+    for (int i = 0; i < element_idx; i++) {
+        UnloadTexture(elements_list[i].texture);
+        UnloadModel(elements_list[i].model);
+    }
+
     free(elements_list);
 }
 
@@ -87,12 +126,15 @@ void draw_editor_ui()
 
 void editor_draw_elements()
 {
-    for (int i = 0; i < curr_element; i++) {
+    for (int i = 0; i < element_idx; i++) {
         switch (elements_list[i].type) {
         case EDITOR_NONE:
             break;
         case EDITOR_GRID:
             draw_grid(10, 10, 2.0f, elements_list[i].position);
+            break;
+        case EDITOR_TEXTURE:
+            draw_texture(&elements_list[i]);
             break;
         }
     }
@@ -106,21 +148,26 @@ void editor_handle_input(struct crosshair *crosshair, struct camera *camera, str
     if (IsKeyPressed(KEY_G)) {
         current_element = EDITOR_GRID;
     }
+    if (IsKeyPressed(KEY_T)) {
+        current_element = EDITOR_TEXTURE;
+    }
 
     if (IsMouseButtonPressed(MOUSE_LEFT_BUTTON)) {
         Ray ray = throw_ray_from_crosshair(crosshair, camera);
+        Matrix transform = MatrixTranslate(-512.0f, 0.0f, -512.0f);
+        RayCollision collision = GetRayCollisionMesh(ray, map->model.meshes[0], transform);
 
-        switch (current_element) {
-        case EDITOR_NONE:
-            break;
-        case EDITOR_GRID:
-            Matrix transform = MatrixTranslate(-512.0f, 0.0f, -512.0f);
-            RayCollision collision = GetRayCollisionMesh(ray, map->model.meshes[0], transform);
-
-            if (collision.hit) {
+        if (collision.hit) {
+            switch (current_element) {
+            case EDITOR_NONE:
+                break;
+            case EDITOR_GRID:
                 append_element("grid", EDITOR_GRID, collision.point);
+                break;
+            case EDITOR_TEXTURE:
+                append_element("texture", EDITOR_TEXTURE, collision.point);
+                break;
             }
-            break;
         }
     }
 }

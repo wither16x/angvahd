@@ -13,6 +13,7 @@
 
     * N: get nothing
     * G: get the grid
+    * T: get a texture
 
     * MOUSE LEFT: place element
 */
@@ -25,13 +26,17 @@ static constexpr int EDITOR_ELEMENT_NAME_LENGTH = 25;
 
 enum editor_element_type {
     EDITOR_NONE,
-    EDITOR_GRID
+    EDITOR_GRID,
+    EDITOR_TEXTURE
 };
 
 struct editor_element {
     enum editor_element_type type;
     char name[EDITOR_ELEMENT_NAME_LENGTH];
     Vector3 position;
+    Mesh mesh;
+    Model model;
+    Texture2D texture;
 };
 
 void init_editor();
